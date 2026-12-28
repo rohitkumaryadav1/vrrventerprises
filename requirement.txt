@@ -1,0 +1,5 @@
+Node.js 20.13+ and npm 10+
+Vite 6, Three.js 0.180 and Prettier 3
+Install dependencies with npm ci using package-lock.json.
+Run npm run dev for development or npm run build to produce dist/.
+WebGL 2 enables the optional 3D illustrations.

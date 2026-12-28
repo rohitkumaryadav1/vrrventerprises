@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>VRRV Enterprises | Mannequins & Dress Forms · New Delhi</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/home/vrrv-logo.png" alt="VRRV Enterprises" /></a>
+      <nav>
+        <button id="gallery">Gallery</button><button id="list">List</button>
+      </nav>
+      <button id="about">About</button><button id="contact">Contact ↗</button>
+    </header>
+    <main>
+      <section id="product" hidden></section>
+      <section id="room">
+        <div id="stage"></div>
+        <span class="hint">Scroll to walk · Select a display</span>
+        <footer>
+          <small></small>
+          <h1></h1>
+          <button id="inspect">View model ↗</button>
+        </footer>
+        <button id="prev" aria-label="Previous">←</button
+        ><button id="next" aria-label="Next">→</button>
+      </section>
+      <section id="catalog" hidden>
+        <div class="banner">
+          <small>VRRV ENTERPRISES · NEW DELHI</small>
+          <h1>The mannequin <em>catalogue.</em></h1>
+          <a href="/brochures/product-catalogue.pdf">Download brochure ↓</a>
+        </div>
+        <h2>Browse models</h2>
+        <input
+          type="search"
+          placeholder="Search models or codes"
+          aria-label="Search"
+        /><select aria-label="Category">
+          <option>All collections</option>
+        </select>
+        <p id="count"></p>
+        <div id="grid"></div>
+      </section>
+    </main>
+    <dialog>
+      <button id="close" aria-label="Close">×</button>
+      <article></article>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -11,3 +11,7 @@ Thumbs.db
 .vscode/
 .wrangler/
 coverage/
+photos/
+!public/photos/
+/old-*
+/sheet.jpg
