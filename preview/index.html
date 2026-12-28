@@ -28,6 +28,26 @@ body{font-size:14px}.wrap{max-width:1600px;padding-left:44px;padding-right:44px}
 html[data-theme="grey"]{color-scheme:dark;--canvas:#343638;--white:#3e4042;--stone:#46484a;--royal:#f4f4f1;--plum:#ddd;--gold:#ddd;--bronze:#ecece8;--ink:#f4f4f1;--muted:#c4c5c6;--border:#737678}
 html[data-theme="grey"] body{background:var(--canvas);color:var(--ink)}html[data-theme="grey"] .announcement,html[data-theme="grey"] .preview-bar{background:#292b2d;color:#ddd}html[data-theme="grey"] .search input{background:#424446;border-color:#75787a;color:var(--ink)}html[data-theme="grey"] input::placeholder{color:#c4c5c6}html[data-theme="grey"] .primary,html[data-theme="grey"] .count{background:#e7e7e3;color:#303234}html[data-theme="grey"] .btn:hover{background:#d2d2cd;color:#242628}html[data-theme="grey"] .hero-art,html[data-theme="grey"] .skeleton-card,html[data-theme="grey"] .product-stage,html[data-theme="grey"] .product-placeholder{background:#484b4d!important}html[data-theme="grey"] .category{background:#434648!important}html[data-theme="grey"] .category:hover{background:#4c4f51!important}html[data-theme="grey"] .category-placeholder{background:#55585a}html[data-theme="grey"] .skeleton-line,html[data-theme="grey"] .category-placeholder span,html[data-theme="grey"] .category-placeholder i{background:#676a6c}html[data-theme="grey"] .placeholder-label,html[data-theme="grey"] .product-placeholder .placeholder-label{color:#c2c5c7}html[data-theme="grey"] .art-label,html[data-theme="grey"] .badge{background:#383b3d;color:#f4f4f1}html[data-theme="grey"] .art-num,html[data-theme="grey"] .category-arrow,html[data-theme="grey"] .step-number{color:var(--ink)}html[data-theme="grey"] .tab[aria-pressed=true]{background:#e7e7e3;border-color:#e7e7e3;color:#303234}html[data-theme="grey"] .showroom{background:#2b2d2f;color:#f4f4f1}html[data-theme="grey"] .room{background:#303234}html[data-theme="grey"] .room-placeholders .skeleton-card{background:#404345!important;border-color:#64676a}html[data-theme="grey"] .light-btn{background:#e7e7e3;color:#303234;border-color:#e7e7e3}html[data-theme="grey"] .footer{background:#303234}html[data-theme="grey"] .toast{background:#e7e7e3;color:#303234;border-color:#ccc}html[data-theme="grey"] :focus-visible{outline-color:#f4f4f1}html[data-theme="grey"] .text-link{border-color:#aaa}
 @media(max-width:700px){.header-controls{gap:10px}.theme-toggle{padding:8px;font-size:9px}.theme-toggle .theme-label{display:none}}
+
+/* Contrast corrections: readable labels, visible controls, contextual focus. */
+:root{--control-border:#767676}
+.theme-toggle{width:44px;height:44px;padding:0;justify-content:center;border-color:var(--control-border)}
+.search input{border-color:var(--control-border)}
+.search input::placeholder{color:#606060;opacity:1}
+.tab{border-color:var(--control-border);min-height:44px}
+.placeholder-label,.product-placeholder .placeholder-label{color:#686868}
+.showroom h2{color:#f4f4f1}
+.showroom .room-caption,.showroom .eyebrow{color:#c4c5c6}
+.showroom :focus-visible{outline-color:#fff}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.showroom .btn:focus-visible{outline-color:#fff}
+.btn:disabled{opacity:1;background:#e2e2e2;color:#626262;border-color:#b0b0b0}
+html[data-theme="grey"]{--control-border:#a0a3a5}
+html[data-theme="grey"] .theme-toggle,html[data-theme="grey"] .search input,html[data-theme="grey"] .tab{border-color:var(--control-border)}
+html[data-theme="grey"] .tab[aria-pressed=true]{border-color:#e7e7e3}
+html[data-theme="grey"] .placeholder-label,html[data-theme="grey"] .product-placeholder .placeholder-label{color:#d0d2d3}
+html[data-theme="grey"] .secondary:hover{background:#d2d2cd;color:#242628}
+html[data-theme="grey"] .btn:disabled{background:#4b4e50;color:#c4c5c6;border-color:#737678}
 </style>
 </head>
 <body>
@@ -36,7 +56,7 @@ html[data-theme="grey"] body{background:var(--canvas);color:var(--ink)}html[data
 <header class="wrap header">
 <a href="#" class="wordmark" aria-label="VRRV Enterprises home"><span class="monogram">V</span><div><div class="brand-title">VRRV ENTERPRISES</div><div class="brand-sub">MAKE A STATEMENT</div></div></a>
 <form class="search" role="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" id="search" aria-label="Search models" placeholder="Find your perfect mannequin…"></form>
-<div class="header-controls"><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Enable soft grey theme"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg><span class="theme-label">Grey mode</span></button><button class="enquiry-open" type="button"><svg class="icon big-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg><span class="label">Your enquiry</span><span class="count" id="count">0</span></button></div>
+<div class="header-controls"><button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Enable soft grey theme" title="Switch to soft grey mode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg></button><button class="enquiry-open" type="button"><svg class="icon big-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg><span class="label">Your enquiry</span><span class="count" id="count">0</span></button></div>
 </header>
 <nav class="nav" aria-label="Main navigation"><div class="wrap nav-inner"><div class="nav-links"><a href="#collection">All products</a><a href="#categories">Collections</a><a href="#showroom">3D showroom <span style="color:var(--bronze)">↗</span></a><a href="#about">Our approach</a><a href="#contact">Contact</a></div><span class="nav-note">Made to showcase. Designed to inspire.</span></div></nav>
 <main>
@@ -58,7 +78,7 @@ html[data-theme="grey"] body{background:var(--canvas);color:var(--ink)}html[data
 <script>
 
 const themeToggle=document.getElementById('theme-toggle');
-function syncTheme(){const grey=document.documentElement.dataset.theme==='grey';themeToggle.setAttribute('aria-pressed',String(grey));themeToggle.setAttribute('aria-label',grey?'Switch to light theme':'Enable soft grey theme');themeToggle.querySelector('.theme-label').textContent=grey?'Light mode':'Grey mode';document.querySelector('meta[name="theme-color"]').content=grey?'#343638':'#ffffff';}
+function syncTheme(){const grey=document.documentElement.dataset.theme==='grey';themeToggle.setAttribute('aria-pressed',String(grey));themeToggle.setAttribute('aria-label',grey?'Switch to light theme':'Enable soft grey theme');themeToggle.title=grey?'Switch to light mode':'Switch to soft grey mode';themeToggle.querySelector('svg').innerHTML=grey?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>':'<path d="M20 14a8 8 0 0 1-10-10 8 8 0 1 0 10 10Z"/>';document.querySelector('meta[name="theme-color"]').content=grey?'#343638':'#ffffff';}
 themeToggle.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='grey'?'light':'grey';document.documentElement.dataset.theme=next;try{localStorage.setItem('vrrv-theme',next);}catch{}syncTheme();});syncTheme();
 
 const products=[{id:'F01',name:'The Poise',category:'female',description:'Female mannequin · Matte ivory',symbol:'figure',fill:'ivory',stage:'#e8dfd2'},{id:'M01',name:'The Stature',category:'male',description:'Male mannequin · Obsidian',symbol:'male',fill:'noir',stage:'#e4ddd7'},{id:'D01',name:'The Atelier',category:'dress',description:'Dress form · Natural linen',symbol:'dress',fill:'linen',stage:'#ede3d4'},{id:'K01',name:'The Little Muse',category:'kids',description:'Kids mannequin · Warm ivory',symbol:'figure',fill:'ivory',stage:'#e8e3dc'}];

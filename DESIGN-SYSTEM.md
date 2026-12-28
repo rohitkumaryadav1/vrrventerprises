@@ -33,7 +33,7 @@ Provide a header toggle between the default white theme and an optional soft cha
 | Borders | `#737678` |
 | Primary action | Pale grey with charcoal text |
 
-Keep this theme visibly grey rather than near-black. Apply it to cards, forms, dialogs, footer, and enquiry feedback. The toggle has an accessible label, pressed state, and keyboard focus.
+Keep this theme visibly grey rather than near-black. Apply it to cards, forms, dialogs, footer, and enquiry feedback. The toggle is icon-only: a moon offers soft grey mode and a sun offers light mode. Keep a 44 × 44 px target, an accessible action label, a tooltip, pressed state, and visible keyboard focus.
 
 ## Typography
 
@@ -102,3 +102,22 @@ Use a dark neutral stage and simple monochrome controls. Load models only when r
 ## Preview
 
 Open [preview/index.html](preview/index.html) directly in a browser. Search, category filters, enquiry additions/removals, and quotation-message preview are interactive. Skeleton assets are intentional. The concept does not send enquiries or provide live 3D rendering.
+
+## Contrast verification
+
+The preview uses a neutral greyscale palette across both themes. Checked specified colour pairs with the WCAG relative-luminance calculation; these are token-level checks, not a complete browser accessibility audit.
+
+| Pair | Contrast |
+| --- | --- |
+| Light main text / white | 20.03:1 |
+| Light supporting text / white | 6.29:1 |
+| Light placeholder label / media surface | 4.89:1 |
+| Grey main text / page | 11.01:1 |
+| Grey supporting text / media surface | 5.09:1 |
+| Grey placeholder label / media surface | 5.79:1 |
+| Grey supporting text / dialog | 6.02:1 |
+| Showroom heading / dark stage | 18.17:1 |
+| Light control border / search surface | 4.13:1 |
+| Grey control border / search surface | 3.86:1 |
+
+Normal text targets at least 4.5:1. Essential control boundaries target at least 3:1. Decorative skeleton shapes and dividers may remain subtle. Light controls use `#767676` borders; grey controls use `#A0A3A5`. Placeholder text uses `#686868` in light mode and `#D0D2D3` in grey mode. Showroom headings use an explicit light foreground in both themes.
