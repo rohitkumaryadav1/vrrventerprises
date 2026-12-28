@@ -1,0 +1,7 @@
+Node.js >= 22.19.0 (recommended: Node 22 LTS)
+npm >= 10
+Astro ^5.0.0
+TypeScript ~5.9.3
+@astrojs/check ^0.9.4
+
+Install with npm install. See package.json for the npm dependency manifest.

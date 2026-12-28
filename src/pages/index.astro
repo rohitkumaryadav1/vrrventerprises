@@ -1,0 +1,33 @@
+---
+import { enquiryLink } from '../lib/whatsapp';
+import '../styles/main.css';
+
+const categories = ['Mannequins', 'Dress forms', 'Display solutions'];
+const number = import.meta.env.PUBLIC_WHATSAPP_NUMBER ?? '';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VRRV Enterprises | Mannequins and dress forms</title>
+  </head>
+  <body>
+    <main>
+      <h1>VRRV Enterprises</h1>
+      <p>Mannequins, dress forms and display solutions that give your collection the presence it deserves.</p>
+      <ul>
+        {categories.map(category => {
+          const link = enquiryLink(number, category);
+          return (
+            <li>
+              <h2>{category}</h2>
+              {link && <a href={link} aria-label={`Enquire about ${category} on WhatsApp`}>Enquire on WhatsApp ↗</a>}
+            </li>
+          );
+        })}
+      </ul>
+    </main>
+  </body>
+</html>
