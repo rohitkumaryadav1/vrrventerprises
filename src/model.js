@@ -1,11 +1,19 @@
 import * as T from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { createShowroomModel, hasShowroomModel, loadMannequinHead } from "./mannequin-models.js";
 const response = await fetch("/body.bin");
 const buffer = await response.arrayBuffer();
 const count = new DataView(buffer).getUint32(0, true);
 const vertices = new Float32Array(buffer, 4, count * 3);
 const faces = new Uint16Array(buffer, 4 + count * 12);
 const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+renderer.toneMapping = T.ACESFilmicToneMapping;
 const scene = new T.Scene();
+const pmrem = new T.PMREMGenerator(renderer);
+const room = new RoomEnvironment();
+scene.environment = pmrem.fromScene(room).texture;
+room.dispose();
+pmrem.dispose();
 const camera = new T.OrthographicCamera(-10, 10, 10, -10, 0.1, 100);
 camera.position.z = 40;
 const light = new T.DirectionalLight(0xfff8ed, 3);
@@ -21,7 +29,27 @@ const material = new T.MeshStandardMaterial({
 const body = new T.Mesh(new T.BufferGeometry(), material);
 scene.add(body);
 let active;
+let specific = null, displayRadius = 1;
+const referenceHead = await loadMannequinHead();
 function shape(p) {
+  if (specific) {
+    scene.remove(specific);
+    specific.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+    specific = null;
+  }
+  if (hasShowroomModel(p.code)) {
+    body.visible = false;
+    const model = createShowroomModel(p.code, { head: referenceHead });
+    const box = new T.Box3().setFromObject(model);
+    const sphere = box.getBoundingSphere(new T.Sphere());
+    model.position.sub(sphere.center);
+    specific = new T.Group();
+    specific.add(model);
+    displayRadius = sphere.radius;
+    scene.add(specific);
+    return;
+  }
+  body.visible = true;
   const form = /dress form|jewellery/i.test(p.name);
   const leg = /leg display|trouser|lower-body/i.test(p.name);
   const child = p.cat.startsWith("Kids");
@@ -66,6 +94,7 @@ function shape(p) {
   geometry.computeBoundingSphere();
   body.geometry.dispose();
   body.geometry = geometry;
+  displayRadius = geometry.boundingSphere.radius;
   material.color.set(
     /black|graphite/i.test(p.name)
       ? 0x252629
@@ -81,9 +110,9 @@ export function draw(canvas, p, x, y) {
     shape(p);
     active = p;
   }
-  body.rotation.set(x, y, 0);
+  (specific || body).rotation.set(x, y, 0);
   const aspect = canvas.clientWidth / canvas.clientHeight;
-  const h = (body.geometry.boundingSphere.radius * 1.08) / Math.min(1, aspect);
+  const h = (displayRadius * 1.08) / Math.min(1, aspect);
   Object.assign(camera, {
     top: h,
     bottom: -h,
@@ -98,5 +127,8 @@ export function draw(canvas, p, x, y) {
     renderer.setSize(width, 800, false);
   }
   renderer.render(scene, camera);
-  canvas.getContext("2d").drawImage(renderer.domElement, 0, 0);
+
+const ctx = canvas.getContext("2d");
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+ctx.drawImage(renderer.domElement, 0, 0);
 }

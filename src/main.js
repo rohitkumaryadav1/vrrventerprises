@@ -1,10 +1,44 @@
 import { products, faq, pdf } from "./data.json";
+import { renderCompanyPage } from "./company-pages.js";
+import "./company-pages.css";
+import "./theme.js";
 const $ = (s) => document.querySelector(s);
 const dialog = $("dialog");
 const phone = "919818681674";
 const email = "vrrv.enterprises@gmail.com";
 const wa = (text) =>
   "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
+const siteFooter = $("#site-footer");
+const isListRoute = (hash) => hash === "#list" || hash.startsWith("#list?");
+const collectionUrl = (name) => "#list?category=" + encodeURIComponent(name);
+const footerPhone = $("#footer-phone");
+footerPhone.href = "tel:+" + phone;
+footerPhone.textContent = phone.replace(/^(\d{2})(\d{5})(\d{5})$/, "+$1 $2 $3");
+const footerEmail = $("#footer-email");
+footerEmail.href = "mailto:" + email;
+footerEmail.textContent = email;
+$("#footer-whatsapp").href = wa("Hello VRRV, I would like to discuss a display project.");
+$("#footer-year").textContent = new Date().getFullYear();
+$("#footer-top").onclick = () => window.scrollTo({
+  top: 0,
+  behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+});
+for (const name of [...new Set(products.map(p => p.cat))].sort((a,b) => a.localeCompare(b))) {
+  const item = document.createElement("li");
+  const anchor = document.createElement("a");
+  anchor.href = collectionUrl(name);
+  anchor.textContent = name;
+  item.append(anchor);
+  $("#footer-collections").append(item);
+}
+siteFooter.addEventListener("click", event => {
+  const anchor = event.target.closest("a[href]");
+  // Clicking the current collection again should reset any active search.
+  if (anchor && isListRoute(anchor.hash) && anchor.hash === location.hash) {
+    event.preventDefault();
+    route();
+  }
+});
 import { corridor } from "./corridor";
 let draw, move, current;
 const featured = [
@@ -16,14 +50,13 @@ function open(html) {
   dialog.scrollTop = 0;
 }
 $("#close").onclick = () => dialog.close();
-$("#contact").onclick = () =>
-  open(
-    `<h2>Contact VRRV</h2><p>New Delhi, India</p><p><a href="tel:+${phone}">+91 98186 81674</a></p><a href="mailto:${email}">${email}</a><br><a class="cta" href="${wa("Hello VRRV, I would like to discuss a display project.")}">Chat on WhatsApp ↗</a>`,
-  );
-$("#about").onclick = () =>
-  open(
-    `<h2>VRRV Enterprises</h2><p>Since 1996, our New Delhi team has supplied mannequins, dress forms, sizing dummies and displays to retailers, brands and institutions. We work with you on dimensions, finishes and prototypes through to production and delivery.</p><h3>Brochures</h3>${pdf.map(([url, title]) => `<p><a href="${url}" target="_blank">${title} ↗</a></p>`).join("")}<h3>Frequently asked questions</h3>${faq.map(([q, a]) => `<details><summary>${q}</summary>${a}</details>`).join("")}`,
-  );
+$("#contact").onclick = () => {
+  location.hash = "#contact";
+};
+
+$("#about").onclick = () => {
+  location.hash = "#about";
+};
 const page = $("#product");
 const link = (p) => "#model/" + p.code;
 function detail(p) {
@@ -61,7 +94,7 @@ function detail(p) {
       return;
     }
     media.innerHTML =
-      '<div class="viewer"><canvas tabindex="0" aria-label="Rotate with arrow keys"></canvas></div><p>Category illustration. Drag or use arrow keys to rotate. See photo for actual model.</p>';
+      '<div class="viewer"><canvas tabindex="0" aria-label="Rotate with arrow keys"></canvas></div><p>Approximate 3D preview. Drag or use arrow keys to rotate. See the original photo for the actual product.</p>';
     const c = $("#media canvas");
     let x = 0,
       y = 0,
@@ -105,31 +138,109 @@ function card(p) {
   a.innerHTML = `<img loading="lazy" src="${p.studio || p.photo}" alt=""><small>${p.code} ↗</small><strong>${p.name}</strong>${p.price || "Price on request"}`;
   return a;
 }
-const category = $("select");
+const category = $("#catalog select");
+const search = $("#catalog input[type=search]");
+const grid = $("#grid");
+const loadMore = $("#load-more");
+const rowsPerLoad = 3;
+let visibleRows = rowsPerLoad;
+let matches = [];
+
 for (const cat of new Set(products.map((p) => p.cat)))
   category.add(new Option(cat));
+
+function renderVisibleProducts() {
+  if ($("#catalog").hidden) return;
+  // Read the resolved CSS grid tracks so each batch contains three rows
+  // at the current screen width, including the two-column mobile layout.
+  const columns = Math.max(1, getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length);
+  const limit = Math.min(matches.length, visibleRows * columns);
+  while (grid.children.length > limit) grid.lastElementChild.remove();
+  if (grid.children.length < limit) {
+    grid.append(...matches.slice(grid.children.length, limit).map(card));
+  }
+  $("#count").textContent = matches.length
+    ? "Showing " + limit + " of " + matches.length + " models"
+    : "No models found";
+  loadMore.hidden = limit >= matches.length;
+}
+
 function filter() {
-  const query = $("input[type=search]").value.trim().toLowerCase();
-  const matches = products.filter(
+  const query = search.value.trim().toLowerCase();
+  matches = products.filter(
     (p) =>
       (!category.selectedIndex || category.value === p.cat) &&
       [p.name, p.cat, p.code].join(" ").toLowerCase().includes(query),
   );
-  $("#count").textContent = matches.length + " models";
-  $("#grid").replaceChildren(...matches.map(card));
+  visibleRows = rowsPerLoad;
+  grid.replaceChildren();
+  renderVisibleProducts();
 }
+
+loadMore.onclick = () => {
+  const firstNewIndex = grid.children.length;
+  visibleRows += rowsPerLoad;
+  renderVisibleProducts();
+  grid.children[firstNewIndex]?.focus({ preventScroll: true });
+};
+
+$("#back-to-top").onclick = () => window.scrollTo({
+  top: 0,
+  behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+});
+
 category.onchange = filter;
-$("input").oninput = filter;
+search.oninput = filter;
+new ResizeObserver(renderVisibleProducts).observe(grid);
+
 function route() {
+  const companyPage = $("#company-page");
+
+const companyType =
+  location.hash === "#about" ? "about" :
+  location.hash === "#contact" ? "contact" :
+  null;
+
+companyPage.hidden = !companyType;
+
+if (companyType) {
+  siteFooter.hidden = false;
+  $("#room").hidden = true;
+  $("#catalog").hidden = true;
+  $("#product").hidden = true;
+
+  renderCompanyPage(companyPage, companyType, {
+    phone,
+    email,
+    wa,
+    pdf,
+    faq
+  });
+
+  window.scrollTo(0, 0);
+  return;
+}
   const p = products.find((p) => link(p) === location.hash);
-  const list = location.hash === "#list";
+  const list = isListRoute(location.hash);
   page.hidden = !p;
   $("#room").hidden = !!p || list;
   $("#catalog").hidden = !list;
+  // The gallery uses the full viewport for walking. Keep its caption and
+  // scroll controls independent of the conventional footer on other pages.
+  siteFooter.hidden = !p && !list;
   $("#gallery").setAttribute("aria-pressed", !p && !list);
   $("#list").setAttribute("aria-pressed", list);
   if (p) detail(p);
-  else if (list) filter();
+  else if (list) {
+    const params = new URLSearchParams(location.hash.split("?")[1] || "");
+    if (params.has("category")) {
+      const requested = params.get("category");
+      const index = [...category.options].findIndex(option => option.value === requested);
+      category.selectedIndex = Math.max(0, index);
+      $("input[type=search]").value = "";
+    }
+    filter();
+  }
   else if (!move) {
     try {
       move = corridor(
@@ -138,8 +249,8 @@ function route() {
         (p) => (location.hash = link(p)),
         (p) => {
           current = p;
-          $("footer small").textContent = p.code;
-          $("footer h1").textContent = p.name;
+          $("#room footer small").textContent = p.code;
+          $("#room footer h1").textContent = p.name;
         },
       );
     } catch {
@@ -159,3 +270,77 @@ $("#list").onclick = () => (location.hash = "#list");
 $("#gallery").onclick = () => (location.hash = "");
 window.onhashchange = route;
 route();
+// Smooth navigation indicator
+const navigation = $(".main-nav");
+const indicator = $(".nav-indicator");
+const navButtons = navigation.querySelectorAll("button");
+
+function setActiveNav(button) {
+  if (!button) return;
+
+  const previous = navigation.querySelector(
+    '[aria-pressed="true"]'
+  );
+
+  navButtons.forEach((item) => {
+    item.setAttribute("aria-pressed", item === button);
+  });
+
+  indicator.style.width = `${button.offsetWidth}px`;
+
+  indicator.style.transform =
+    `translateX(${button.offsetLeft - 3}px)`;
+
+  if (previous !== button) {
+    indicator.classList.remove("jelly");
+
+    void indicator.offsetWidth;
+
+    indicator.classList.add("jelly");
+  }
+}
+
+function syncNavigation() {
+  const hash = location.hash;
+
+  const activeButton =
+    hash === "#about" ? $("#about") :
+    hash === "#contact" ? $("#contact") :
+    isListRoute(hash) ||
+    hash.startsWith("#model/") ? $("#list") :
+    $("#gallery");
+
+  setActiveNav(activeButton);
+}
+
+// Move indicator when a button is clicked
+navButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    setActiveNav(button);
+  });
+});
+
+// Keep navigation synchronized with the page
+window.addEventListener("hashchange", syncNavigation);
+
+// Restore the active page after closing a popup
+dialog.addEventListener("close", syncNavigation);
+
+// Adjust indicator when screen size changes
+window.addEventListener("resize", () => {
+  const active = navigation.querySelector(
+    '[aria-pressed="true"]'
+  );
+
+  if (active) setActiveNav(active);
+});
+
+// Initial navigation position
+indicator.style.transition = "none";
+syncNavigation();
+
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    indicator.style.transition = "";
+  });
+});
